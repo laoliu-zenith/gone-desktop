@@ -285,7 +285,7 @@ func (l *Launcher) Draw(b *core.Buffer) {
 	screen := l.sh.screenRect()
 	w := min(640, screen.W-80)
 	h := min(540, screen.H-80)
-	l.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2, w, h)
+	l.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2+l.sh.overlayOffset(), w, h)
 	fillRoundRect(b, l.rect, t.Radius+4, t.Scrim)
 	strokeRoundRect(b, l.rect, t.Radius+4, 1, t.Border, t.SurfaceBG)
 
@@ -311,9 +311,9 @@ func (l *Launcher) Draw(b *core.Buffer) {
 		if i == l.selection {
 			fg = t.SelectionText
 		}
-		drawText(b, r.X+28, r.Y+8, ellipsize(e.Name, r.W-40, t), fg, 1, t)
+		drawText(b, r.X+28, r.Y+5, ellipsize(e.Name, r.W-40, t), fg, 1, t)
 		if e.Comment != "" {
-			drawText(b, r.X+28, r.Y+8+t.LineHeight/2, ellipsize(e.Comment, r.W-40, t), t.TextMuted, 1, t)
+			drawText(b, r.X+28, r.Y+21, ellipsize(e.Comment, r.W-40, t), t.TextMuted, 1, t)
 		}
 		l.rows = append(l.rows, r)
 	}
@@ -324,7 +324,7 @@ func (l *Launcher) Draw(b *core.Buffer) {
 	// Footer hints.
 	footer := core.NewRect(l.rect.X+12, l.rect.Bottom()-30, l.rect.W-24, 22)
 	drawDivider(b, footer.X, footer.Y-4, footer.W, t.Border)
-	drawText(b, footer.X, footer.Y+2, "↑↓ select   ⏎ launch   Esc close", t.TextMuted, 1, t)
+	drawText(b, footer.X, footer.Y+2, "Up/Down select   Enter launch   Esc close", t.TextMuted, 1, t)
 	drawTextRight(b, footer.Right(), footer.Y+2, strconvItoa(len(l.results))+" apps", t.TextMuted, 1, t)
 }
 

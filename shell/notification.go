@@ -232,7 +232,7 @@ func (n *NotificationCenter) DrawBanners(b *core.Buffer) {
 		return
 	}
 	w := min(320, b.Width/3)
-	y := t.PanelHeight + 8
+	y := t.PanelHeight + 8 + n.sh.overlayOffset()
 	for i := len(banners) - 1; i >= 0; i-- {
 		nb := banners[i]
 		h := t.RowHeight + 26
@@ -265,7 +265,7 @@ func (n *NotificationCenter) Draw(b *core.Buffer) {
 	t := n.sh.theme
 	screen := n.sh.screenRect()
 	w := min(360, screen.W-40)
-	n.rect = core.NewRect(screen.W-w, t.PanelHeight, w, screen.H-t.PanelHeight)
+	n.rect = core.NewRect(screen.W-w, t.PanelHeight+n.sh.overlayOffset(), w, screen.H-t.PanelHeight)
 	b.Fill(n.rect, t.SurfaceBG)
 	b.Fill(core.NewRect(n.rect.X, n.rect.Y, 1, n.rect.H), t.Border)
 

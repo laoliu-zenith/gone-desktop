@@ -37,8 +37,11 @@ func (*fakeCompositor) Quit()                {}
 // elements are off until the user enables them in Appearance settings.
 func TestMinimalDefaults(t *testing.T) {
 	c := DefaultConfig()
-	if c.ShowBattery || c.ShowNetwork || c.ShowVolume || c.ShowWindowTitle || c.ShowNotifications || c.Animations {
-		t.Fatalf("optional features must be off by default: %+v", c)
+	if c.ShowBattery || c.ShowNetwork || c.ShowVolume || c.ShowWindowTitle || c.ShowNotifications {
+		t.Fatalf("optional chrome must be off by default: %+v", c)
+	}
+	if !c.Animations {
+		t.Fatal("animations should be enabled by default")
 	}
 	if !c.RoundedCorners || c.CornerRadius != 12 {
 		t.Fatalf("rounded corners should default to radius 12: %+v", c)
@@ -48,6 +51,23 @@ func TestMinimalDefaults(t *testing.T) {
 	}
 	if got := DarkTheme().WithRadius(12, false).Radius; got != 0 {
 		t.Fatalf("disabled rounded corners should give radius 0, got %d", got)
+	}
+}
+
+// TestOverlayAnimation verifies the short slide-in runs and settles.
+func TestOverlayAnimation(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	s := New(&fakeCompositor{}, nil)
+	s.startAnim()
+	if !s.animating || s.overlayOffset() <= 0 {
+		t.Fatal("opening an overlay should start a non-zero slide")
+	}
+	s.animStart = time.Now().Add(-time.Second)
+	if !s.advanceAnim(time.Now()) || s.animating {
+		t.Fatal("animation should finish after its duration")
+	}
+	if got := s.overlayOffset(); got != 0 {
+		t.Fatalf("settled offset = %d, want 0", got)
 	}
 }
 

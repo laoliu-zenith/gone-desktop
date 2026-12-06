@@ -41,7 +41,7 @@ func (w *Workspaces) Draw(b *core.Buffer) {
 	gridH := rows*cellH + (rows-1)*20
 	x0 := (screen.W - gridW) / 2
 	y0 := (screen.H-gridH)/2 + t.PanelHeight/2
-	w.rect = core.NewRect(x0-16, y0-40, gridW+32, gridH+56)
+	w.rect = core.NewRect(x0-16, y0-40+w.sh.overlayOffset(), gridW+32, gridH+56)
 	w.cells = w.cells[:0]
 	drawText(b, x0, y0-28, "Workspaces  ·  click to switch", t.Text, 1, t)
 
@@ -164,7 +164,7 @@ func (s *Switcher) Draw(b *core.Buffer) {
 	if h < 80 {
 		h = 80
 	}
-	s.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2, w, h)
+	s.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2+s.sh.overlayOffset(), w, h)
 	fillRoundRect(b, s.rect, t.Radius+4, t.Scrim)
 	strokeRoundRect(b, s.rect, t.Radius+4, 1, t.Border, t.SurfaceBG)
 	drawText(b, s.rect.X+14, s.rect.Y+12, "Switch window", t.TextMuted, 1, t)

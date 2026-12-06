@@ -37,7 +37,6 @@ type Theme struct {
 	Radius      int
 	IconSize    int
 	LineHeight  int
-	CharWidth   int
 }
 
 // DarkTheme is the default look: a translucent dark panel and dark surfaces.
@@ -50,8 +49,8 @@ func DarkTheme() Theme {
 		PanelMuted:    core.RGB(154, 160, 170),
 		Accent:        core.RGB(88, 166, 255),
 		AccentText:    core.White,
-		SurfaceBG:     core.RGBA(30, 33, 41, 248),
-		SurfaceAlt:    core.RGBA(38, 42, 52, 248),
+		SurfaceBG:     core.RGB(30, 33, 41),
+		SurfaceAlt:    core.RGB(38, 42, 52),
 		Border:        core.RGB(66, 70, 82),
 		Text:          core.RGB(232, 234, 237),
 		TextMuted:     core.RGB(154, 160, 170),
@@ -68,7 +67,6 @@ func DarkTheme() Theme {
 		Radius:        8,
 		IconSize:      16,
 		LineHeight:    16,
-		CharWidth:     7,
 	}
 }
 
@@ -81,8 +79,8 @@ func LightTheme() Theme {
 	t.PanelText = core.RGB(28, 32, 40)
 	t.PanelMuted = core.RGB(92, 98, 110)
 	t.Accent = core.RGB(32, 112, 220)
-	t.SurfaceBG = core.RGBA(252, 252, 254, 250)
-	t.SurfaceAlt = core.RGBA(236, 239, 244, 250)
+	t.SurfaceBG = core.RGB(252, 252, 254)
+	t.SurfaceAlt = core.RGB(236, 239, 244)
 	t.Border = core.RGB(198, 203, 212)
 	t.Text = core.RGB(28, 32, 40)
 	t.TextMuted = core.RGB(92, 98, 110)

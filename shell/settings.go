@@ -51,7 +51,7 @@ func DefaultConfig() Config {
 		PanelHeight:       36,
 		TapToClick:        true,
 		NaturalScroll:     false,
-		Animations:        false,
+		Animations:        true,
 		Workspaces:        4,
 		KnownNetworks:     []string{"Home", "Office", "Guest"},
 	}
@@ -178,7 +178,7 @@ func (s *Settings) Draw(b *core.Buffer) {
 	screen := s.sh.screenRect()
 	w := min(680, screen.W-80)
 	h := min(520, screen.H-80)
-	s.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2, w, h)
+	s.rect = core.NewRect((screen.W-w)/2, (screen.H-h)/2+s.sh.overlayOffset(), w, h)
 	fillRoundRect(b, s.rect, t.Radius+4, t.Scrim)
 	strokeRoundRect(b, s.rect, t.Radius+4, 1, t.Border, t.SurfaceBG)
 	s.rows = s.rows[:0]
@@ -339,7 +339,7 @@ func (s *Settings) Draw(b *core.Buffer) {
 		s.infoRow(b, content, &y, "Version", "1.0")
 		s.infoRow(b, content, &y, "Runtime", "pure Go, no cgo")
 	}
-	drawText(b, content.X+t.Pad, content.Bottom()-22, "Changes are saved to "+configPath(), t.TextMuted, 1, t)
+	drawText(b, content.X+t.Pad, content.Bottom()-22, "Changes are saved automatically", t.TextMuted, 1, t)
 }
 
 // infoRow draws a read-only label/value pair.

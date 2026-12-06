@@ -46,6 +46,11 @@ type Shell struct {
 
 	pointer core.Point
 
+	// animStart/animating drive the short slide-in used when an overlay
+	// opens. The redraw loop ticks fast only while an animation is active.
+	animStart time.Time
+	animating bool
+
 	stop     chan struct{}
 	done     chan struct{}
 	wakeup   chan struct{}
@@ -104,8 +109,9 @@ func (s *Shell) Run() {
 	s.mu.Unlock()
 
 	s.notifications.Start()
-	ticker := time.NewTicker(time.Second)
+	ticker := time.NewTicker(40 * time.Millisecond)
 	defer ticker.Stop()
+	lastSecond := -1
 	s.redraw()
 
 	events := s.events
@@ -122,9 +128,14 @@ func (s *Shell) Run() {
 			}
 			s.handleEvent(e)
 		case <-ticker.C:
-			// The clock changes every second; banners expire on their own.
-			s.notifications.Tick()
-			s.redraw()
+			now := time.Now()
+			moving := s.advanceAnim(now)
+			sec := now.Second()
+			if moving || sec != lastSecond {
+				lastSecond = sec
+				s.notifications.Tick()
+				s.redraw()
+			}
 		case <-s.wakeup:
 			s.redraw()
 		}
@@ -155,6 +166,43 @@ func (s *Shell) signalRedraw() {
 	case s.wakeup <- struct{}{}:
 	default:
 	}
+}
+
+// startAnim begins the short slide-in of a freshly opened overlay.
+func (s *Shell) startAnim() {
+	if !s.cfg.Animations {
+		return
+	}
+	s.animStart = time.Now()
+	s.animating = true
+}
+
+// advanceAnim reports whether a frame must be repainted. It is only called
+// from the shell loop goroutine.
+func (s *Shell) advanceAnim(now time.Time) bool {
+	if !s.animating {
+		return false
+	}
+	if now.Sub(s.animStart) >= 200*time.Millisecond {
+		s.animating = false
+	}
+	return true
+}
+
+// overlayOffset is the remaining vertical slide distance for overlays.
+func (s *Shell) overlayOffset() int {
+	if !s.cfg.Animations || !s.animating {
+		return 0
+	}
+	p := float64(time.Since(s.animStart)) / float64(200*time.Millisecond)
+	if p < 0 {
+		p = 0
+	}
+	if p > 1 {
+		p = 1
+	}
+	ease := 1 - (1-p)*(1-p)*(1-p)
+	return int((1 - ease) * 28)
 }
 
 // redraw paints the whole shell layer and invalidates the output. It is
@@ -261,6 +309,7 @@ func (s *Shell) perform(a action) {
 			s.closeOverlay()
 			s.switcher.Open()
 			s.overlay = s.switcher
+			s.startAnim()
 		}
 	}
 }
@@ -281,6 +330,7 @@ func (s *Shell) toggleOverlay(target overlayLayer) {
 	}
 	s.closeOverlay()
 	s.overlay = target
+	s.startAnim()
 }
 
 func (s *Shell) toggleLauncher()      { s.toggleOverlay(s.launcher) }

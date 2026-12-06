@@ -26,13 +26,10 @@ func drawText(b *core.Buffer, x, y int, s string, c core.Color, scale int, _ ...
 	render.DrawText(b, x, y, s, c, scale)
 }
 
-// textWidth estimates the advance width of s for the built-in bitmap font.
+// textWidth measures s with the same vector font DrawText uses, so right-
+// aligned and centered layout stays accurate with proportional glyphs.
 func textWidth(s string, scale int, t Theme) int {
-	n := len([]rune(s))
-	if n == 0 {
-		return 0
-	}
-	return n * t.CharWidth * max(1, scale)
+	return render.TextWidth(s, scale)
 }
 
 // drawTextRight renders text so its right edge lands at x.
@@ -400,7 +397,7 @@ func ellipsize(s string, w int, t Theme) string {
 		return s
 	}
 	const suffix = "…"
-	avail := w - t.CharWidth
+	avail := w - render.TextWidth(suffix, 1)
 	if avail <= 0 {
 		return ""
 	}
@@ -408,7 +405,7 @@ func ellipsize(s string, w int, t Theme) string {
 	out := make([]rune, 0, len(runes))
 	used := 0
 	for _, r := range runes {
-		rw := t.CharWidth
+		rw := render.TextWidth(string(r), 1)
 		if used+rw > avail {
 			break
 		}

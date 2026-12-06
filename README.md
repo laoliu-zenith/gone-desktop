@@ -56,6 +56,18 @@ The app grid, workspace indicator, clock, notification bell, settings and
 power buttons stay visible as the essential controls. Shell settings live in
 `$XDG_CONFIG_HOME/gone-desktop/settings.json`.
 
+## Look and feel
+
+- **Typography** — the shell uses an embedded, subset DejaVu Sans with
+  anti-aliased vector outlines and proportional spacing instead of a blocky
+  bitmap font. It is rendered by `lumen/render` with no cgo or system font
+  dependency, and falls back to a built-in bitmap glyph for missing runes.
+- **Wallpaper** — the compositor draws a cached deep gradient with soft
+  accent glows instead of a flat fill. No image assets are required.
+- **Motion** — overlays (launcher, settings, notification centre, overview,
+  switcher) slide in over ~200 ms. Motion is on by default and can be turned
+  off with **Appearance → Animations**.
+
 ## Building
 
 Go 1.27.1 or newer is required. Build from this directory:
