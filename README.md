@@ -3,7 +3,7 @@
 A small, modern Wayland desktop built entirely in pure Go — no cgo, no
 third-party modules, GPU-friendly with a CPU fallback.
 
-![Desktop](docs/desktop.png)
+![Desktop](docs/desktop-0.1.1.2.png)
 
 The top panel carries the app grid, workspace indicator, active window title,
 network/battery/volume tray, clock and power button. The launcher, notification
@@ -11,7 +11,7 @@ centre and settings overdraw the client area:
 
 | Launcher | Settings |
 | --- | --- |
-| ![Launcher](docs/launcher.png) | ![Settings](docs/settings.png) |
+| ![Launcher](docs/launcher-0.1.1.2.png) | ![Settings](docs/settings-0.1.1.2.png) |
 
 It is the top layer of a two-module design:
 
