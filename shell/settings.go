@@ -14,38 +14,46 @@ import (
 // Config is the on-disk settings document. It is intentionally small and
 // entirely JSON so users can edit it by hand.
 type Config struct {
-	Theme            string   `json:"theme"`
-	Accent           string   `json:"accent"`
-	Clock24          bool     `json:"clock24"`
-	ShowSeconds      bool     `json:"show_seconds"`
-	ShowBattery      bool     `json:"show_battery"`
-	ShowNetwork      bool     `json:"show_network"`
-	ShowVolume       bool     `json:"show_volume"`
-	PanelHeight      int      `json:"panel_height"`
-	TapToClick       bool     `json:"tap_to_click"`
-	NaturalScroll    bool     `json:"natural_scroll"`
-	Animations       bool     `json:"animations"`
-	Workspaces       int      `json:"workspaces"`
-	KnownNetworks    []string `json:"known_networks"`
-	ConnectedNetwork string   `json:"connected_network"`
+	Theme             string   `json:"theme"`
+	Accent            string   `json:"accent"`
+	Clock24           bool     `json:"clock24"`
+	ShowSeconds       bool     `json:"show_seconds"`
+	ShowBattery       bool     `json:"show_battery"`
+	ShowNetwork       bool     `json:"show_network"`
+	ShowVolume        bool     `json:"show_volume"`
+	ShowWindowTitle   bool     `json:"show_window_title"`
+	ShowNotifications bool     `json:"show_notifications"`
+	RoundedCorners    bool     `json:"rounded_corners"`
+	CornerRadius      int      `json:"corner_radius"`
+	PanelHeight       int      `json:"panel_height"`
+	TapToClick        bool     `json:"tap_to_click"`
+	NaturalScroll     bool     `json:"natural_scroll"`
+	Animations        bool     `json:"animations"`
+	Workspaces        int      `json:"workspaces"`
+	KnownNetworks     []string `json:"known_networks"`
+	ConnectedNetwork  string   `json:"connected_network"`
 }
 
 // DefaultConfig returns the settings used on a fresh installation.
 func DefaultConfig() Config {
 	return Config{
-		Theme:         "dark",
-		Accent:        "#58a6ff",
-		Clock24:       true,
-		ShowSeconds:   false,
-		ShowBattery:   true,
-		ShowNetwork:   true,
-		ShowVolume:    true,
-		PanelHeight:   36,
-		TapToClick:    true,
-		NaturalScroll: false,
-		Animations:    true,
-		Workspaces:    4,
-		KnownNetworks: []string{"Home", "Office", "Guest"},
+		Theme:             "dark",
+		Accent:            "#58a6ff",
+		Clock24:           true,
+		ShowSeconds:       false,
+		ShowBattery:       false,
+		ShowNetwork:       false,
+		ShowVolume:        false,
+		ShowWindowTitle:   false,
+		ShowNotifications: false,
+		RoundedCorners:    true,
+		CornerRadius:      12,
+		PanelHeight:       36,
+		TapToClick:        true,
+		NaturalScroll:     false,
+		Animations:        false,
+		Workspaces:        4,
+		KnownNetworks:     []string{"Home", "Office", "Guest"},
 	}
 }
 
@@ -77,6 +85,9 @@ func loadConfig() Config {
 	}
 	if c.Workspaces < 1 || c.Workspaces > 12 {
 		c.Workspaces = DefaultConfig().Workspaces
+	}
+	if c.CornerRadius < 0 || c.CornerRadius > 32 {
+		c.CornerRadius = DefaultConfig().CornerRadius
 	}
 	return c
 }
@@ -174,7 +185,7 @@ func (s *Settings) Draw(b *core.Buffer) {
 
 	// Title bar.
 	title := s.rect.Shrink(1)
-	b.Fill(core.NewRect(title.X, title.Y, title.W, 44), t.SurfaceAlt)
+	fillRoundRectTop(b, core.NewRect(title.X, title.Y, title.W, 44), t.Radius+3, t.SurfaceAlt)
 	drawText(b, title.X+t.Pad, title.Y+14, "Settings", t.Text, 1, t)
 	closeR := core.NewRect(title.Right()-36, title.Y+10, 26, 24)
 	drawButton(b, closeR, "×", btnNormal, t)
@@ -183,7 +194,7 @@ func (s *Settings) Draw(b *core.Buffer) {
 	// Sidebar with page tabs.
 	sideW := 150
 	sidebar := core.NewRect(s.rect.X+1, s.rect.Y+45, sideW, s.rect.H-46)
-	b.Fill(sidebar, t.SurfaceAlt)
+	fillRoundRectBottom(b, sidebar, t.Radius+3, t.SurfaceAlt)
 	for i, name := range settingsPages {
 		r := core.NewRect(sidebar.X+4, sidebar.Y+6+i*36, sidebar.W-8, 32)
 		state := btnNormal
@@ -235,6 +246,52 @@ func (s *Settings) Draw(b *core.Buffer) {
 			default:
 				c.Accent = "#58a6ff"
 			}
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Rounded corners", s.sh.cfg.RoundedCorners, func() {
+			c := s.sh.cfg
+			c.RoundedCorners = !c.RoundedCorners
+			s.sh.applyConfig(c)
+		})
+		s.cycleRow(b, content, &y, "Corner radius", strconv.Itoa(s.sh.cfg.CornerRadius), func() {
+			c := s.sh.cfg
+			switch c.CornerRadius {
+			case 0:
+				c.CornerRadius = 6
+			case 6:
+				c.CornerRadius = 12
+			case 12:
+				c.CornerRadius = 18
+			case 18:
+				c.CornerRadius = 24
+			default:
+				c.CornerRadius = 0
+			}
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Window title", s.sh.cfg.ShowWindowTitle, func() {
+			c := s.sh.cfg
+			c.ShowWindowTitle = !c.ShowWindowTitle
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Notification banners", s.sh.cfg.ShowNotifications, func() {
+			c := s.sh.cfg
+			c.ShowNotifications = !c.ShowNotifications
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Network icon", s.sh.cfg.ShowNetwork, func() {
+			c := s.sh.cfg
+			c.ShowNetwork = !c.ShowNetwork
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Battery icon", s.sh.cfg.ShowBattery, func() {
+			c := s.sh.cfg
+			c.ShowBattery = !c.ShowBattery
+			s.sh.applyConfig(c)
+		})
+		s.toggleRow(b, content, &y, "Volume icon", s.sh.cfg.ShowVolume, func() {
+			c := s.sh.cfg
+			c.ShowVolume = !c.ShowVolume
 			s.sh.applyConfig(c)
 		})
 		s.toggleRow(b, content, &y, "Animations", s.sh.cfg.Animations, func() {

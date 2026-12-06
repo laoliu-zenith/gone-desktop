@@ -107,3 +107,13 @@ func (t Theme) WithAccent(c core.Color) Theme {
 	t.Accent = c
 	return t
 }
+
+// WithRadius applies the configured corner radius. A radius of zero (or
+// rounded corners disabled) keeps surfaces square for a stricter look.
+func (t Theme) WithRadius(radius int, rounded bool) Theme {
+	if !rounded || radius < 0 {
+		radius = 0
+	}
+	t.Radius = min(radius, 32)
+	return t
+}

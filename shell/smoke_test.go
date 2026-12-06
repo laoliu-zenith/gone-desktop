@@ -33,7 +33,27 @@ func (c *fakeCompositor) Workspace() int     { return c.ws }
 func (*fakeCompositor) Damage(core.Rect)     {}
 func (*fakeCompositor) Quit()                {}
 
+// TestMinimalDefaults locks in the quiet-by-default policy: optional UI
+// elements are off until the user enables them in Appearance settings.
+func TestMinimalDefaults(t *testing.T) {
+	c := DefaultConfig()
+	if c.ShowBattery || c.ShowNetwork || c.ShowVolume || c.ShowWindowTitle || c.ShowNotifications || c.Animations {
+		t.Fatalf("optional features must be off by default: %+v", c)
+	}
+	if !c.RoundedCorners || c.CornerRadius != 12 {
+		t.Fatalf("rounded corners should default to radius 12: %+v", c)
+	}
+	if got := DarkTheme().WithRadius(c.CornerRadius, c.RoundedCorners).Radius; got != 12 {
+		t.Fatalf("theme radius = %d, want 12", got)
+	}
+	if got := DarkTheme().WithRadius(12, false).Radius; got != 0 {
+		t.Fatalf("disabled rounded corners should give radius 0, got %d", got)
+	}
+}
+
 func TestSmoke(t *testing.T) {
+	// Keep settings changes made by the test out of the real config.
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	events := make(chan core.Event, 64)
 	comp := &fakeCompositor{}
 	s := New(comp, events)

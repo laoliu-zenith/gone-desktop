@@ -34,6 +34,28 @@ git submodule update --init --recursive
 The `go.work` in this repository lists both `.` and `./lumen`, so the modules
 reference each other without `require`/`replace` edits in either `go.mod`.
 
+## Minimal by default
+
+The shell follows a quiet, rounded design. The top bar is a floating bar with
+circular corners, and every overlay (launcher, settings, notifications) uses
+the same radius. The default radius is 12 px and is adjustable from
+**Appearance → Corner radius**; **Appearance → Rounded corners** turns it off
+for square surfaces.
+
+Optional chrome is disabled out of the box and can be enabled individually in
+**Appearance settings**:
+
+| Setting | Default |
+| --- | --- |
+| Window title in panel | off |
+| Notification banners | off |
+| Network / battery / volume tray icons | off |
+| Animations | off |
+
+The app grid, workspace indicator, clock, notification bell, settings and
+power buttons stay visible as the essential controls. Shell settings live in
+`$XDG_CONFIG_HOME/gone-desktop/settings.json`.
+
 ## Building
 
 Go 1.27.1 or newer is required. Build from this directory:

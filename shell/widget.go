@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"math"
 	"strings"
 
 	"lumen/core"
@@ -45,34 +46,77 @@ func drawTextCentered(b *core.Buffer, r core.Rect, s string, c core.Color, scale
 	drawText(b, r.X+(r.W-w)/2, r.Y+(r.H-t.LineHeight*scale)/2, s, c, scale)
 }
 
-// fillRoundRect paints a rectangle with chamfered corners. core.Buffer only
-// exposes Fill/Stroke, so the corners are approximated with short spans.
+// fillRoundRect paints a rectangle with circular corners. core.Buffer only
+// exposes Fill/Stroke, so each corner row is one horizontal span derived
+// from the circle equation. This gives smooth quarter-arcs instead of the
+// 45-degree chamfer the old implementation produced.
 func fillRoundRect(b *core.Buffer, r core.Rect, radius int, c core.Color) {
 	if b == nil || r.IsEmpty() {
 		return
 	}
+	if radius <= 0 {
+		b.Fill(r, c)
+		return
+	}
+	radius = min(radius, min(r.W, r.H)/2)
 	if radius <= 1 {
 		b.Fill(r, c)
 		return
 	}
-	if radius > r.W/2 {
-		radius = r.W / 2
-	}
-	if radius > r.H/2 {
-		radius = r.H / 2
-	}
-	// Center bands.
-	b.Fill(core.NewRect(r.X+radius, r.Y, r.W-2*radius, r.H), c)
+	// Middle rows need no clipping.
 	b.Fill(core.NewRect(r.X, r.Y+radius, r.W, r.H-2*radius), c)
-	// Diagonal corner spans.
+	rr := float64(radius) * float64(radius)
 	for i := 0; i < radius; i++ {
-		inset := radius - i
+		dy := float64(radius - i)
+		dx := int(math.Sqrt(max(0, rr-dy*dy)))
+		inset := radius - dx
 		span := r.W - 2*inset
 		if span <= 0 {
 			continue
 		}
 		b.Fill(core.NewRect(r.X+inset, r.Y+i, span, 1), c)
 		b.Fill(core.NewRect(r.X+inset, r.Bottom()-1-i, span, 1), c)
+	}
+}
+
+// fillRoundRectTop rounds only the top corners, for title bars inside a
+// rounded surface. fillRoundRectBottom does the same for footers.
+func fillRoundRectTop(b *core.Buffer, r core.Rect, radius int, c core.Color) {
+	fillRoundRectHalf(b, r, radius, c, true)
+}
+
+func fillRoundRectBottom(b *core.Buffer, r core.Rect, radius int, c core.Color) {
+	fillRoundRectHalf(b, r, radius, c, false)
+}
+
+func fillRoundRectHalf(b *core.Buffer, r core.Rect, radius int, c core.Color, top bool) {
+	if b == nil || r.IsEmpty() {
+		return
+	}
+	radius = min(radius, min(r.W, r.H)/2)
+	if radius <= 0 {
+		b.Fill(r, c)
+		return
+	}
+	if top {
+		b.Fill(core.NewRect(r.X, r.Y+radius, r.W, r.H-radius), c)
+	} else {
+		b.Fill(core.NewRect(r.X, r.Y, r.W, r.H-radius), c)
+	}
+	rr := float64(radius) * float64(radius)
+	for i := 0; i < radius; i++ {
+		dy := float64(radius - i)
+		dx := int(math.Sqrt(max(0, rr-dy*dy)))
+		inset := radius - dx
+		span := r.W - 2*inset
+		if span <= 0 {
+			continue
+		}
+		y := r.Y + i
+		if !top {
+			y = r.Bottom() - 1 - i
+		}
+		b.Fill(core.NewRect(r.X+inset, y, span, 1), c)
 	}
 }
 
@@ -113,20 +157,18 @@ func drawButton(b *core.Buffer, r core.Rect, label string, state int, t Theme) {
 		bg = t.SurfaceBG
 		fg = t.TextMuted
 	}
-	fillRoundRect(b, r, t.Radius, bg)
-	b.Stroke(r, border, 1)
+	strokeRoundRect(b, r, t.Radius, 1, border, bg)
 	drawTextCentered(b, r, label, fg, 1, t)
 }
 
 // drawTextField paints a single-line text field. When focused it draws a
 // caret after the visible value.
 func drawTextField(b *core.Buffer, r core.Rect, value, placeholder string, focused bool, t Theme) {
-	fillRoundRect(b, r, t.Radius, t.FieldBG)
 	border := t.Border
 	if focused {
 		border = t.Accent
 	}
-	b.Stroke(r, border, 1)
+	strokeRoundRect(b, r, t.Radius, 1, border, t.FieldBG)
 	baseline := r.Y + (r.H-t.LineHeight)/2
 	if value == "" && !focused {
 		drawText(b, r.X+t.Pad, baseline, placeholder, t.TextMuted, 1, t)

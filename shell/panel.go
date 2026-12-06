@@ -39,24 +39,32 @@ func (p *Panel) height() int {
 	return h
 }
 
-// Draw paints the panel into b.
+// Draw paints the panel into b. It is a floating rounded bar inset from the
+// screen edges; all hit regions are positioned relative to p.rect so clicks
+// line up with what is drawn.
 func (p *Panel) Draw(b *core.Buffer) {
 	t := p.sh.theme
 	screen := p.sh.screenRect()
 	h := p.height()
-	p.rect = core.NewRect(0, 0, screen.W, h)
-	b.Fill(p.rect, t.PanelBG)
-	drawDivider(b, 0, h-1, screen.W, t.PanelBorder)
+	margin := 0
+	if t.Radius > 0 {
+		margin = 8
+	}
+	p.rect = core.NewRect(margin, margin, screen.W-2*margin, h)
+	if p.rect.W <= 0 {
+		return
+	}
+	strokeRoundRect(b, p.rect, t.Radius, 1, t.PanelBorder, t.PanelBG)
 
 	// Left: application grid and workspace indicator.
-	p.gridBtn = core.NewRect(6, (h-24)/2, 24, 24)
+	p.gridBtn = core.NewRect(p.rect.X+6, p.rect.Y+(h-24)/2, 24, 24)
 	gridColor := t.PanelText
 	if p.hovered == "grid" {
 		gridColor = t.Accent
 	}
 	drawIcon(b, p.gridBtn.X+4, p.gridBtn.Y+4, 16, iconGrid, gridColor, t)
 
-	p.workspaceBtn = core.NewRect(p.gridBtn.Right()+6, (h-24)/2, 56, 24)
+	p.workspaceBtn = core.NewRect(p.gridBtn.Right()+6, p.rect.Y+(h-24)/2, 56, 24)
 	wsLabel := strconvItoa(p.sh.comp.Workspace()+1) + "/" + strconvItoa(max(1, p.sh.cfg.Workspaces))
 	state := btnNormal
 	if p.hovered == "workspace" {
@@ -64,48 +72,50 @@ func (p *Panel) Draw(b *core.Buffer) {
 	}
 	drawButton(b, p.workspaceBtn, wsLabel, state, t)
 
-	// Center: active window title.
-	if active := p.sh.comp.Active(); active != nil {
-		title := active.Surface.Title()
-		if title == "" {
-			title = active.Surface.AppID()
+	// Center: active window title (off by default for a quieter panel).
+	if p.sh.cfg.ShowWindowTitle {
+		if active := p.sh.comp.Active(); active != nil {
+			title := active.Surface.Title()
+			if title == "" {
+				title = active.Surface.AppID()
+			}
+			center := core.NewRect(p.rect.X+p.rect.W/3, p.rect.Y, p.rect.W/3, h)
+			drawTextCentered(b, center, ellipsize(title, center.W-10, t), t.PanelText, 1, t)
 		}
-		center := core.NewRect(screen.W/3, 0, screen.W/3, h)
-		drawTextCentered(b, center, ellipsize(title, center.W-10, t), t.PanelText, 1, t)
 	}
 
-	// Right: tray, clock, notifications, settings and power.
-	x := screen.W - 6
-	iconY := (h - 16) / 2
-	p.powerBtn = core.NewRect(x-24, (h-24)/2, 24, 24)
+	// Right: clock, notification bell, settings and power. Tray indicators
+	// are opt-in and hidden until enabled in Appearance settings.
+	x := p.rect.Right() - 6
+	iconY := p.rect.Y + (h-16)/2
+	p.powerBtn = core.NewRect(x-24, p.rect.Y+(h-24)/2, 24, 24)
 	drawIcon(b, p.powerBtn.X+4, iconY, 16, iconPower, p.iconColor("power", t.PanelText), t)
 	x = p.powerBtn.X - 6
 
-	p.settingsBtn = core.NewRect(x-24, (h-24)/2, 24, 24)
+	p.settingsBtn = core.NewRect(x-24, p.rect.Y+(h-24)/2, 24, 24)
 	drawIcon(b, p.settingsBtn.X+4, iconY, 16, iconSettings, p.iconColor("settings", t.PanelText), t)
 	x = p.settingsBtn.X - 6
 
-	p.bellBtn = core.NewRect(x-24, (h-24)/2, 24, 24)
+	p.bellBtn = core.NewRect(x-24, p.rect.Y+(h-24)/2, 24, 24)
 	drawIcon(b, p.bellBtn.X+4, iconY, 16, iconBell, p.iconColor("bell", t.PanelText), t)
 	if unread := p.sh.notifications.UnreadCount(); unread > 0 {
 		b.Fill(core.NewRect(p.bellBtn.Right()-6, p.bellBtn.Y+2, 5, 5), t.Danger)
 	}
 	x = p.bellBtn.X - 10
 
-	// Clock, right-aligned before the tray.
 	clock := p.sh.clockText()
 	cw := textWidth(clock, 1, t)
 	clockX := x - cw - 8
-	drawText(b, clockX, (h-t.LineHeight)/2, clock, t.PanelText, 1, t)
+	drawText(b, clockX, p.rect.Y+(h-t.LineHeight)/2, clock, t.PanelText, 1, t)
 	x = clockX - 10
 
 	if p.sh.cfg.ShowVolume {
-		p.volumeBtn = core.NewRect(x-22, (h-24)/2, 22, 24)
+		p.volumeBtn = core.NewRect(x-22, p.rect.Y+(h-24)/2, 22, 24)
 		drawIcon(b, p.volumeBtn.X+3, iconY, 16, iconVolume, p.iconColor("volume", t.PanelText), t)
 		x = p.volumeBtn.X - 4
 	}
 	if p.sh.cfg.ShowBattery {
-		p.batteryBtn = core.NewRect(x-26, (h-24)/2, 26, 24)
+		p.batteryBtn = core.NewRect(x-26, p.rect.Y+(h-24)/2, 26, 24)
 		batteryColor := p.iconColor("battery", t.PanelText)
 		if pct, charging := batteryInfo(); !charging {
 			if pct < 20 {
@@ -118,7 +128,7 @@ func (p *Panel) Draw(b *core.Buffer) {
 		x = p.batteryBtn.X - 4
 	}
 	if p.sh.cfg.ShowNetwork {
-		p.netBtn = core.NewRect(x-22, (h-24)/2, 22, 24)
+		p.netBtn = core.NewRect(x-22, p.rect.Y+(h-24)/2, 22, 24)
 		netColor := t.PanelText
 		if !networkOnline() {
 			netColor = t.TextMuted

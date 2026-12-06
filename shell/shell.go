@@ -57,7 +57,7 @@ type Shell struct {
 // events from the compositor; a nil channel simply disables input.
 func New(comp core.Compositor, events <-chan core.Event) *Shell {
 	cfg := loadConfig()
-	theme := ThemeByName(cfg.Theme)
+	theme := ThemeByName(cfg.Theme).WithRadius(cfg.CornerRadius, cfg.RoundedCorners)
 	if accent, ok := parseHexColor(cfg.Accent); ok {
 		theme = theme.WithAccent(accent)
 	}
@@ -186,7 +186,9 @@ func (s *Shell) redraw() {
 	if s.locked {
 		s.drawLock(b)
 	} else {
-		s.notifications.DrawBanners(b)
+		if s.cfg.ShowNotifications {
+			s.notifications.DrawBanners(b)
+		}
 		if s.overlay != nil && s.overlay.Active() {
 			s.overlay.Draw(b)
 		}
@@ -308,7 +310,7 @@ func (s *Shell) setWorkspace(index int) {
 // applyConfig stores a new configuration, updates the theme and persists it.
 func (s *Shell) applyConfig(c Config) {
 	s.cfg = c
-	s.theme = ThemeByName(c.Theme)
+	s.theme = ThemeByName(c.Theme).WithRadius(c.CornerRadius, c.RoundedCorners)
 	if accent, ok := parseHexColor(c.Accent); ok {
 		s.theme = s.theme.WithAccent(accent)
 	}
