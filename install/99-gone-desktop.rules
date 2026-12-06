@@ -1,0 +1,17 @@
+# GPU / DRM access for the lumen compositor.
+# The render group is the standard group for DRI render nodes on modern
+# distributions; uaccess also grants access to the active logind seat.
+
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", GROUP="render", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="drm", KERNEL=="renderD[0-9]*", GROUP="render", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="drm", KERNEL=="controlD[0-9]*", GROUP="render", MODE="0660", TAG+="uaccess"
+
+# Kernel modesetting devices used by the DRM/KMS backend.
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{ID_SEAT}=="seat0", TAG+="seat"
+SUBSYSTEM=="drm", KERNEL=="renderD[0-9]*", TAG+="uaccess"
+
+# Input devices are read directly through evdev by the input manager.
+SUBSYSTEM=="input", GROUP="input", MODE="0660", TAG+="uaccess"
+
+# Virtual terminal hand-over (KDSETMODE / VT_ACTIVATE).
+KERNEL=="tty[0-9]*", GROUP="tty", MODE="0620"

@@ -1,0 +1,9 @@
+# sparkd unit for the embedded initialisation service.
+# Installed as /etc/sparkd/gone-desktop.service by install.sh.
+# Syntax is documented in sparkd/unit: plain key=value lines.
+
+name=gone-desktop
+cmd=@@BINDIR@@/gone-desktop
+args=
+enable=true
+restart=true

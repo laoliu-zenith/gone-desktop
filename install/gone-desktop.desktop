@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=XSession
+Name=gone-desktop
+Comment=A pure-Go Wayland desktop
+Exec=@@BINDIR@@/gone-desktop
+TryExec=@@BINDIR@@/gone-desktop
+DesktopNames=gone-desktop
+X-GNOME-Provides=desktop
+X-LightDM-Session-Type=wayland
+NoDisplay=true
