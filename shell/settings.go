@@ -336,7 +336,7 @@ func (s *Settings) Draw(b *core.Buffer) {
 	case 4: // About
 		s.infoRow(b, content, &y, "Desktop", "gone-desktop shell")
 		s.infoRow(b, content, &y, "Compositor", "lumen / Wayland")
-		s.infoRow(b, content, &y, "Version", "0.1.1")
+		s.infoRow(b, content, &y, "Version", "0.1.1.2")
 		s.infoRow(b, content, &y, "Runtime", "pure Go, no cgo")
 	}
 	drawText(b, content.X+t.Pad, content.Bottom()-22, "Changes are saved automatically", t.TextMuted, 1, t)
