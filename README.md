@@ -69,6 +69,8 @@ power buttons stay visible as the essential controls. Shell settings live in
 - **App icons** — launcher icons are generated per application from a hash of
   its name and icon key: a colored tile with a small geometric monogram. No
   question-mark placeholders and no icon-theme dependency.
+- **Window corners** — the compositor clips every client surface with a 12 px
+  circular corner radius, so application windows match the shell surfaces.
 - **Motion** — overlays (launcher, settings, notification centre, overview,
   switcher) slide in over ~200 ms. Motion is on by default and can be turned
   off with **Appearance → Animations**.
