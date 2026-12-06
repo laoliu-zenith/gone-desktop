@@ -230,6 +230,7 @@ const (
 	iconRight     = "right"
 	iconCheck     = "check"
 	iconApp       = "app"
+	iconStore     = "store"
 )
 
 // drawIcon paints a small vector icon anchored at (x,y) with size px.
@@ -326,6 +327,14 @@ func drawIcon(b *core.Buffer, x, y int, size int, kind string, c core.Color, t T
 				xx = x + s/2 - i
 			}
 			b.Fill(core.NewRect(xx, y+s/2-span, 1, 2*span), c)
+		}
+	case iconStore:
+		// A shopping bag: rounded body plus a small handle arc.
+		fillRoundRect(b, core.NewRect(x+2, y+4, s-4, s-5), max(2, s/6), c)
+		for i := 0; i < s/4; i++ {
+			yOff := y + 4 - i/2
+			b.Fill(core.NewRect(x+s/2-s/5+i/3, yOff, max(1, s/10), 2), c)
+			b.Fill(core.NewRect(x+s/2+s/5-i/3, yOff, max(1, s/10), 2), c)
 		}
 	case iconCheck:
 		b.Fill(core.NewRect(x+1, y+s/2, s/4, 2), c)

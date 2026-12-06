@@ -33,6 +33,7 @@ type Shell struct {
 
 	panel         *Panel
 	launcher      *Launcher
+	store         *Store
 	notifications *NotificationCenter
 	settings      *Settings
 	workspaces    *Workspaces
@@ -82,6 +83,7 @@ func New(comp core.Compositor, events <-chan core.Event) *Shell {
 	s.panel = NewPanel(s)
 	s.notifications = NewNotificationCenter(s)
 	s.launcher = NewLauncher(s)
+	s.store = NewStore(s)
 	s.settings = NewSettings(s)
 	s.workspaces = NewWorkspaces(s)
 	s.switcher = NewSwitcher(s)
@@ -288,6 +290,8 @@ func (s *Shell) perform(a action) {
 	switch a {
 	case actionLauncher:
 		s.toggleLauncher()
+	case actionStore:
+		s.toggleOverlay(s.store)
 	case actionNotifications:
 		s.toggleNotifications()
 	case actionSettings:
@@ -334,6 +338,7 @@ func (s *Shell) toggleOverlay(target overlayLayer) {
 }
 
 func (s *Shell) toggleLauncher()      { s.toggleOverlay(s.launcher) }
+func (s *Shell) toggleStore()         { s.toggleOverlay(s.store) }
 func (s *Shell) toggleNotifications() { s.toggleOverlay(s.notifications) }
 func (s *Shell) toggleSettings()      { s.toggleOverlay(s.settings) }
 func (s *Shell) toggleOverview()      { s.toggleOverlay(s.workspaces) }

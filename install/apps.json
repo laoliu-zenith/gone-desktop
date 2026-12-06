@@ -1,0 +1,20 @@
+[
+  {"name":"Firefox","package":"firefox-esr","description":"Web browser","category":"Web"},
+  {"name":"Chromium","package":"chromium","description":"Web browser","category":"Web"},
+  {"name":"Thunderbird","package":"thunderbird","description":"Mail client","category":"Web"},
+  {"name":"curl","package":"curl","description":"Command-line HTTP client","category":"System"},
+  {"name":"htop","package":"htop","description":"Interactive process viewer","category":"System"},
+  {"name":"Git","package":"git","description":"Version control system","category":"Development"},
+  {"name":"Vim","package":"vim","description":"Text editor","category":"Development"},
+  {"name":"Python","package":"python3","description":"Python interpreter","category":"Development"},
+  {"name":"GIMP","package":"gimp","description":"Image editor","category":"Graphics"},
+  {"name":"Inkscape","package":"inkscape","description":"Vector graphics editor","category":"Graphics"},
+  {"name":"ImageMagick","package":"imagemagick","description":"Image conversion tools","category":"Graphics"},
+  {"name":"VLC","package":"vlc","description":"Media player","category":"Audio"},
+  {"name":"Audacity","package":"audacity","description":"Audio editor","category":"Audio"},
+  {"name":"mpv","package":"mpv","description":"Media player","category":"Audio"},
+  {"name":"LibreOffice","package":"libreoffice","description":"Office suite","category":"Office"},
+  {"name":"Evince","package":"evince","description":"PDF viewer","category":"Office"},
+  {"name":"SuperTux","package":"supertux","description":"Platform game","category":"Games"},
+  {"name":"Chess","package":"stockfish","description":"Chess engine","category":"Games"}
+]

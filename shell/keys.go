@@ -40,6 +40,7 @@ const (
 	actionWorkspaceNext
 	actionWorkspacePrev
 	actionOverview
+	actionStore
 	actionClose
 )
 
@@ -64,6 +65,9 @@ func shortcut(k core.KeyEvent) action {
 	// Ctrl+Alt+Delete -> lock the screen.
 	case m == core.ModControl|core.ModAlt && k.Key == keyDelete:
 		return actionLock
+	// Super+A -> application marketplace.
+	case m == core.ModSuper && k.Key == 'a':
+		return actionStore
 	// Super+N -> notification center, Super+S -> settings.
 	case m == core.ModSuper && k.Key == 'n':
 		return actionNotifications

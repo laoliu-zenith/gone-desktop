@@ -96,5 +96,6 @@ chmod 0644 "$(root /etc/sparkd)/gone-desktop.service"
 # prefix directory holds shipped defaults and documentation.
 install -d "$(root /etc/xdg/gone-desktop)"
 install -d "$(root "$PREFIX/share/gone-desktop")"
+install -m 0644 "$SCRIPT_DIR/apps.json" "$(root "$PREFIX/share/gone-desktop")/apps.json"
 
 echo "installed gone-desktop to $(root "$BINDIR")"

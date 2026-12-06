@@ -16,6 +16,7 @@ type Panel struct {
 
 	rect         core.Rect
 	gridBtn      core.Rect
+	storeBtn     core.Rect
 	workspaceBtn core.Rect
 	bellBtn      core.Rect
 	settingsBtn  core.Rect
@@ -64,7 +65,10 @@ func (p *Panel) Draw(b *core.Buffer) {
 	}
 	drawIcon(b, p.gridBtn.X+4, p.gridBtn.Y+4, 16, iconGrid, gridColor, t)
 
-	p.workspaceBtn = core.NewRect(p.gridBtn.Right()+6, p.rect.Y+(h-24)/2, 56, 24)
+	p.storeBtn = core.NewRect(p.gridBtn.Right()+4, p.rect.Y+(h-24)/2, 24, 24)
+	drawIcon(b, p.storeBtn.X+4, p.storeBtn.Y+4, 16, iconStore, p.iconColor("store", t.PanelText), t)
+
+	p.workspaceBtn = core.NewRect(p.storeBtn.Right()+2, p.rect.Y+(h-24)/2, 56, 24)
 	wsLabel := strconvItoa(p.sh.comp.Workspace()+1) + "/" + strconvItoa(max(1, p.sh.cfg.Workspaces))
 	state := btnNormal
 	if p.hovered == "workspace" {
@@ -189,7 +193,7 @@ func (p *Panel) HandleEvent(e core.Event) bool {
 		pt := core.Point{X: e.Pointer.X, Y: e.Pointer.Y}
 		hover := ""
 		for id, r := range map[string]core.Rect{
-			"grid": p.gridBtn, "workspace": p.workspaceBtn, "bell": p.bellBtn,
+			"grid": p.gridBtn, "store": p.storeBtn, "workspace": p.workspaceBtn, "bell": p.bellBtn,
 			"settings": p.settingsBtn, "power": p.powerBtn, "network": p.netBtn,
 			"battery": p.batteryBtn, "volume": p.volumeBtn,
 		} {
@@ -211,6 +215,8 @@ func (p *Panel) HandleEvent(e core.Event) bool {
 		switch {
 		case p.gridBtn.Contains(pt):
 			p.sh.toggleLauncher()
+		case p.storeBtn.Contains(pt):
+			p.sh.toggleStore()
 		case p.workspaceBtn.Contains(pt):
 			p.sh.setWorkspace((p.sh.comp.Workspace() + 1) % max(1, p.sh.cfg.Workspaces))
 		case p.bellBtn.Contains(pt):

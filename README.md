@@ -13,6 +13,10 @@ centre and settings overdraw the client area:
 | --- | --- |
 | ![Launcher](docs/launcher-0.1.1.3.png) | ![Settings](docs/settings-0.1.1.3.png) |
 
+The application marketplace is opened with **Super+A** or the bag icon in the panel:
+
+![App Store](docs/store-0.1.1.3.png)
+
 It is the top layer of a two-module design:
 
 | Module | Role |
@@ -55,6 +59,25 @@ Optional chrome is disabled out of the box and can be enabled individually in
 The app grid, workspace indicator, clock, notification bell, settings and
 power buttons stay visible as the essential controls. Shell settings live in
 `$XDG_CONFIG_HOME/gone-desktop/settings.json`.
+
+## App store
+
+Press **Super+A** (or click the bag icon in the panel) to open the App Store.
+It lists applications from a JSON catalog and installs the selected package
+through the `toge` package tool; progress and results appear as notifications.
+Search matches name, package, category and description; **Enter** installs the
+highlighted entry and **Esc** closes the store.
+
+The catalog is loaded from, in order:
+
+1. `$GONE_APPS_CATALOG` — a local JSON file or an `http(s)` URL
+2. `$XDG_DATA_HOME/gone-desktop/apps.json` (or `~/.local/share/...`)
+3. `/usr/local/share/gone-desktop/apps.json`, `/usr/share/gone-desktop/apps.json`
+4. A built-in catalog of common Debian packages
+
+Each entry has `name`, `package`, `description` and `category` fields. The
+shipped catalog is installed to `share/gone-desktop/apps.json`; a built-in list
+is used when no file is present.
 
 ## Look and feel
 
