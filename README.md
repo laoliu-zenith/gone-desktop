@@ -62,8 +62,13 @@ power buttons stay visible as the essential controls. Shell settings live in
   anti-aliased vector outlines and proportional spacing instead of a blocky
   bitmap font. It is rendered by `lumen/render` with no cgo or system font
   dependency, and falls back to a built-in bitmap glyph for missing runes.
-- **Wallpaper** — the compositor draws a cached deep gradient with soft
-  accent glows instead of a flat fill. No image assets are required.
+- **Wallpaper** — the compositor generates an abstract artwork in code: a
+  deep gradient, soft glows, concentric ripple rings, a diagonal light sweep
+  and a faint dot grid. It is painted at 2× resolution and downsampled for
+  smooth high-DPI output, then cached. No image assets are required.
+- **App icons** — launcher icons are generated per application from a hash of
+  its name and icon key: a colored tile with a small geometric monogram. No
+  question-mark placeholders and no icon-theme dependency.
 - **Motion** — overlays (launcher, settings, notification centre, overview,
   switcher) slide in over ~200 ms. Motion is on by default and can be turned
   off with **Appearance → Animations**.

@@ -306,7 +306,7 @@ func (l *Launcher) Draw(b *core.Buffer) {
 		if i == l.selection {
 			b.Fill(r, t.SelectionBG)
 		}
-		drawIcon(b, r.X+6, r.Y+6, t.IconSize, iconApp, t.SelectionText, t)
+		drawAppIcon(b, r.X+6, r.Y+6, t.IconSize, e.Name+"|"+e.Icon, t)
 		fg := t.Text
 		if i == l.selection {
 			fg = t.SelectionText

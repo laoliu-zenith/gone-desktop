@@ -331,9 +331,92 @@ func drawIcon(b *core.Buffer, x, y int, size int, kind string, c core.Color, t T
 		b.Fill(core.NewRect(x+1, y+s/2, s/4, 2), c)
 		b.Fill(core.NewRect(x+s/4, y+s/2+1, s/4, 2), c)
 		b.Fill(core.NewRect(x+s/2, y+s/4, s/2, 2), c)
-	case iconApp:
-		fillRoundRect(b, core.NewRect(x, y, s, s), 3, core.Mix(t.SurfaceBG, t.Accent, 70))
-		drawTextCentered(b, core.NewRect(x, y, s, s), "?", t.AccentText, 1, t)
+	default:
+		if kind != iconApp {
+			return
+		}
+		drawAppIcon(b, x, y, s, "", t)
+	}
+}
+
+// appIconColors is a small modern palette used by generated launcher icons.
+var appIconColors = []core.Color{
+	core.RGB(88, 166, 255), core.RGB(86, 204, 142), core.RGB(245, 183, 77),
+	core.RGB(197, 134, 245), core.RGB(72, 201, 197), core.RGB(236, 95, 103),
+}
+
+// drawAppIcon paints a distinct, asset-free icon derived from seed. It never
+// falls back to a question mark: every application gets a colored tile with
+// a small geometric monogram.
+func drawAppIcon(b *core.Buffer, x, y, s int, seed string, t Theme) {
+	if b == nil || s <= 0 {
+		return
+	}
+	var h uint32 = 2166136261
+	for i := 0; i < len(seed); i++ {
+		h = (h ^ uint32(seed[i])) * 16777619
+	}
+	if seed == "" {
+		h = 0x9e3779b9
+	}
+	base := appIconColors[int(h>>16)%len(appIconColors)]
+	r := core.NewRect(x, y, s, s)
+	fillRoundRect(b, r, max(2, s/4), core.Mix(t.SurfaceBG, base, 78))
+	// A light diagonal highlight gives the tile depth.
+	for i := 0; i < s/2; i++ {
+		b.Fill(core.NewRect(x+i, y, max(1, s/6-i/2), max(1, s/3-i/3)), core.Mix(core.Mix(t.SurfaceBG, base, 78), core.White, 18))
+	}
+	ink := core.White
+	mid := r.Center()
+	switch h % 4 {
+	case 0: // three bars
+		for i := 0; i < 3; i++ {
+			w := s - 6 - i*3
+			b.Fill(core.NewRect(x+3, y+4+i*(s-8)/3, max(2, w), max(1, s/9)), ink)
+		}
+	case 1: // concentric rings
+		for i, rad := range []int{s / 4, s / 3} {
+			strokeCircle(b, mid.X, mid.Y, rad, 1, core.Mix(ink, base, uint8(i*30)))
+		}
+		b.Fill(core.NewRect(mid.X-1, mid.Y-1, 2, 2), ink)
+	case 2: // diagonal + dot
+		for i := 0; i < s-6; i++ {
+			b.Fill(core.NewRect(x+3+i, y+s-6-i, 2, 2), ink)
+		}
+		b.Fill(core.NewRect(x+s-7, y+3, max(2, s/5), max(2, s/5)), ink)
+	default: // four squares, one highlighted
+		q := max(2, (s-6)/2)
+		for ry := 0; ry < 2; ry++ {
+			for rx := 0; rx < 2; rx++ {
+				c := core.Mix(ink, base, 40)
+				if uint32(rx+2*ry) == h%4 {
+					c = ink
+				}
+				b.Fill(core.NewRect(x+3+rx*(q+2), y+3+ry*(q+2), q, q), c)
+			}
+		}
+	}
+}
+
+// strokeCircle draws a thin ring outline with alpha blending.
+func strokeCircle(b *core.Buffer, cx, cy, rad, width int, c core.Color) {
+	if rad <= 0 {
+		return
+	}
+	for dy := -rad; dy <= rad; dy++ {
+		v := rad*rad - dy*dy
+		if v < 0 {
+			continue
+		}
+		dx := int(math.Sqrt(float64(v)))
+		for _, px := range []int{cx - dx, cx + dx} {
+			for w := 0; w < width; w++ {
+				x, y := px+w, cy+dy
+				if x >= 0 && y >= 0 && x < b.Width && y < b.Height {
+					b.SetPixel(x, y, core.Blend(b.Pixel(x, y), c))
+				}
+			}
+		}
 	}
 }
 
