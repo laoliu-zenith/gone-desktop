@@ -136,6 +136,9 @@ func (s *Session) Run() error {
 	}
 	logf("session started: backend=%s output=%dx%d wayland=%s",
 		backend, r.Screen().W, r.Screen().H, os.Getenv("WAYLAND_DISPLAY"))
+	for _, dev := range s.comp.InputDevices() {
+		logf("input: %s (%s)", dev[0], dev[1])
+	}
 
 	compDone := make(chan error, 1)
 	go func() { compDone <- s.comp.Start() }()
