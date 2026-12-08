@@ -8,7 +8,7 @@ GOOS     ?= linux
 GOARCH   ?= arm64
 PREFIX   ?= /usr/local
 DESTDIR  ?=
-VERSION  ?= 0.1.1.6
+VERSION  ?= 0.1.1.7
 BINARY   ?= gone-desktop
 CMDPKG   := ./session/cmd/gone-desktop
 LDFLAGS  := -X main.version=$(VERSION)
