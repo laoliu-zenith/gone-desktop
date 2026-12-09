@@ -182,7 +182,8 @@ func splitList(s string) []string {
 func parseExec(raw string) []string {
 	var tokens []string
 	var cur strings.Builder
-	inQuote, escaped := false, false
+	var quote byte // 0, '\'' or '"'
+	escaped := false
 	flush := func() {
 		if cur.Len() > 0 {
 			tokens = append(tokens, cur.String())
@@ -197,9 +198,11 @@ func parseExec(raw string) []string {
 			escaped = false
 		case ch == '\\':
 			escaped = true
-		case ch == '"':
-			inQuote = !inQuote
-		case !inQuote && (ch == ' ' || ch == '\t'):
+		case quote != 0 && ch == quote:
+			quote = 0
+		case quote == 0 && (ch == '"' || ch == '\''):
+			quote = ch
+		case quote == 0 && (ch == ' ' || ch == '\t'):
 			flush()
 		default:
 			cur.WriteByte(ch)
@@ -269,17 +272,69 @@ func executableExists(name string) bool {
 	return err == nil && path != ""
 }
 
+// ensureSessionBus starts a private session bus when the environment has
+// none. Many autostart entries (GNOME/Qt applets) fail without it.
+func ensureSessionBus(env []string) []string {
+	if os.Getenv("DBUS_SESSION_BUS_ADDRESS") != "" {
+		return env
+	}
+	out, err := exec.Command("dbus-daemon", "--session", "--fork", "--print-address=1", "--print-pid=1").Output()
+	if err != nil {
+		logf("warn: autostart: no session bus: %v", err)
+		return env
+	}
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	address := ""
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "unix:") || strings.HasPrefix(line, "tcp:") {
+			address = line
+			break
+		}
+	}
+	if address == "" {
+		logf("warn: autostart: dbus-daemon returned no address")
+		return env
+	}
+	logf("autostart: started session bus %s", address)
+	return append(env, "DBUS_SESSION_BUS_ADDRESS="+address)
+}
+
+// autostartDeny lists entries known to be irrelevant or broken under this
+// minimal compositor. im-launch reconfigures the system input method through
+// privileged helpers and cannot work in an unprivileged Wayland session.
+var autostartDeny = map[string]bool{
+	"im-launch":            true, // privileged input-method reconfiguration
+	"pipewire-xrdp":        true, // SPICE/XRDP plumbing this compositor does not use
+	"snap-userd-autostart": true, // snap user daemon, irrelevant here
+	"spice-vdagent":        true, // SPICE guest agent, no SPICE channel
+	"update-notifier":      true, // Ubuntu package notifier, needs a full shell
+	"user-dirs-update-gtk": true,
+	"xdg-user-dirs":        true,
+	"xdg-user-dirs-kde":    true,
+}
+
 // StartAutostart spawns the enabled entries as children of the session. The
 // returned commands are handed to StopAutostart during teardown.
 func StartAutostart(entries []Entry) []*exec.Cmd {
 	home := os.Getenv("HOME")
+	env := ensureSessionBus(os.Environ())
 	var cmds []*exec.Cmd
 	for _, e := range entries {
-		if !shouldAutostart(e) {
+		if !shouldAutostart(e) || !executableExists(e.Exec[0]) {
+			continue
+		}
+		base := filepath.Base(e.Exec[0])
+		if autostartDeny[base] || autostartDeny[strings.TrimSuffix(filepath.Base(e.File), ".desktop")] {
+			logf("autostart: skip %s (unsupported in this session)", e.Name)
+			continue
+		}
+		if base == "pkexec" || base == "gksu" {
+			logf("autostart: skip %s (requires interactive authorisation)", e.Name)
 			continue
 		}
 		cmd := exec.Command(e.Exec[0], e.Exec[1:]...)
-		cmd.Env = os.Environ()
+		cmd.Env = env
 		if home != "" {
 			cmd.Dir = home
 		}

@@ -44,6 +44,13 @@ func prepareEnvironment(cfg *config.Config) error {
 	setDefault("XDG_DATA_HOME", config.DataHome())
 	setDefault("XDG_CONFIG_DIRS", "/etc/xdg")
 	setDefault("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+	// Under sudo the SSH cookie belongs to the original user; export its
+	// location so autostarted X11 clients can authenticate too.
+	if os.Getenv("XAUTHORITY") == "" {
+		if user := os.Getenv("SUDO_USER"); user != "" && user != "root" {
+			setDefault("XAUTHORITY", filepath.Join("/home", user, ".Xauthority"))
+		}
+	}
 
 	_ = os.Setenv("XDG_RUNTIME_DIR", runtimeDir)
 	_ = os.Setenv("XDG_SESSION_TYPE", "wayland")

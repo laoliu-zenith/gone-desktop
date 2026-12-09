@@ -123,3 +123,16 @@ func TestHandleShortcutQuit(t *testing.T) {
 		t.Fatal("Super+Q should request a quit")
 	}
 }
+
+func TestParseExecSingleQuotes(t *testing.T) {
+	got := parseExec(`sh -c 'IM_CONFIG_CHECK_ENV=1 im-launch true'`)
+	want := []string{"sh", "-c", "IM_CONFIG_CHECK_ENV=1 im-launch true"}
+	if len(got) != len(want) {
+		t.Fatalf("parseExec = %q, want %q", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("parseExec[%d] = %q, want %q", i, got[i], want[i])
+		}
+	}
+}
