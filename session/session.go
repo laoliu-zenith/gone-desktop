@@ -123,10 +123,6 @@ func (s *Session) Run() error {
 		}
 	}
 
-	if s.cfg.Autostart {
-		s.appCmds = StartAutostart(ScanAutostart())
-	}
-
 	r := s.comp.Renderer()
 	backend := r.Name()
 	if r.GPU() {
@@ -142,6 +138,14 @@ func (s *Session) Run() error {
 
 	compDone := make(chan error, 1)
 	go func() { compDone <- s.comp.Start() }()
+	// Autostarted clients connect immediately; give the server time to bind
+	// its Wayland socket before spawning them.
+	if !waitForWaylandSocket(2 * time.Second) {
+		logf("warn: Wayland socket %s did not appear; autostart clients may fail", os.Getenv("WAYLAND_DISPLAY"))
+	}
+	if s.cfg.Autostart {
+		s.appCmds = StartAutostart(ScanAutostart())
+	}
 	go s.shell.Run()
 	go func() {
 		for e := range s.events {

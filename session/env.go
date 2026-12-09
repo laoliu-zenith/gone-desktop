@@ -6,6 +6,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"gone-desktop/config"
 )
@@ -93,4 +94,31 @@ func chooseSocket(cfg *config.Config) string {
 		}
 	}
 	return name
+}
+
+// waitForWaylandSocket waits until the compositor has created the socket
+// advertised by $WAYLAND_DISPLAY. Clients started before this point fail with
+// "Failed to create wl_display (No such file or directory)".
+func waitForWaylandSocket(timeout time.Duration) bool {
+	name := os.Getenv("WAYLAND_DISPLAY")
+	if name == "" {
+		return false
+	}
+	dir := os.Getenv("XDG_RUNTIME_DIR")
+	if dir == "" {
+		dir = os.TempDir()
+	}
+	if filepath.IsAbs(name) {
+		dir = ""
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		if _, err := os.Lstat(filepath.Join(dir, name)); err == nil {
+			return true
+		}
+		if time.Now().After(deadline) {
+			return false
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
 }
