@@ -13,7 +13,7 @@ import (
 )
 
 // version is overridden by the Makefile with -ldflags at build time.
-var version = "0.1.2.5"
+var version = "0.1.3.0"
 
 func main() {
 	var (
